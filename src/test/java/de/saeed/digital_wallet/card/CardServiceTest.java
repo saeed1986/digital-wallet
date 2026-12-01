@@ -97,4 +97,48 @@ public class CardServiceTest {
         );
         verify(repository, never()).save(any());
     }
+
+    @Test
+    void shouldDeleteCardWhenCardExists(){
+        // Arrange
+        Card myTestCard = new Card("My Visa Card", "1234");
+        UUID id = myTestCard.getId();
+
+        CardRepository repository = mock(CardRepository.class);
+        when(repository.existsById(id))
+                .thenReturn(true);
+
+        CardService service = new CardService(repository);
+
+        // Act
+        service.deleteCard(id);
+
+        // Assert
+        verify(repository).deleteById(id);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenCardToDeleteDoesNotExist() {
+        // Arrange
+        CardRepository repository = mock(CardRepository.class);
+        UUID id = UUID.randomUUID();
+
+        when(repository.existsById(id))
+                .thenReturn(false);
+
+        CardService service = new CardService(repository);
+
+        // Act
+        CardNotFoundException exception = assertThrows(
+                CardNotFoundException.class,
+                () -> service.deleteCard(id)
+        );
+
+        // Assert
+        assertEquals(
+                "Card not found with id: " + id,
+                exception.getMessage()
+        );
+        verify(repository, never()).deleteById(any());
+    }
 }
