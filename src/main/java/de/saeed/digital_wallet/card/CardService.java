@@ -30,6 +30,13 @@ public class CardService {
         return cardRepository.save(card);
     }
 
+    public Card updateCard(UUID id, String displayName) {
+        Card card = getCardById(id);
+        card.updateDisplayName(displayName);
+        cardRepository.save(card);
+        return card;
+    }
+
     public void deleteCard(UUID id) {
         if (cardRepository.existsById(id)) {
             cardRepository.deleteById(id);
@@ -38,10 +45,4 @@ public class CardService {
         }
     }
 
-    public Card updateCard(UUID id, String displayName) {
-        Card card = getCardById(id);
-        card.updateDisplayName(displayName);
-        cardRepository.save(card);
-        return card;
-    }
 }
